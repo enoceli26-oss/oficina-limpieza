@@ -690,7 +690,36 @@
         const btn = document.querySelector('.tab-btn[data-pane="' + name + '"]');
         if (pane) pane.classList.add("active");
         if (btn) btn.classList.add("active");
-        actualizarTodo();
+        
+    function formatTel10(val) {
+      const d = String(val || "").replace(/\D/g, "").slice(0, 10);
+      if (d.length <= 3) return d;
+      if (d.length <= 6) return d.slice(0, 3) + "-" + d.slice(3);
+      return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    }
+
+    function aplicarFormatoTelefonos() {
+      ["cTelefono", "eTelefono"].forEach((id) => {
+        const inp = document.getElementById(id);
+        if (inp) {
+          inp.setAttribute("maxlength", "12");
+          if (inp.value) inp.value = formatTel10(inp.value);
+          if (!inp.dataset.telFormatted) {
+            inp.dataset.telFormatted = "1";
+            ["input", "change", "blur"].forEach((ev) => {
+              inp.addEventListener(ev, () => {
+                inp.value = formatTel10(inp.value);
+              });
+            });
+          }
+        }
+      });
+    }
+
+    aplicarFormatoTelefonos();
+    window.addEventListener("DOMContentLoaded", aplicarFormatoTelefonos);
+
+      actualizarTodo();
       }
 
       function refrescarSelectsClientes() {
