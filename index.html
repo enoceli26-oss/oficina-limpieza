@@ -731,7 +731,7 @@
           const tr = document.createElement("tr");
           tr.innerHTML =
             "<td><strong>" + esc(c.nombre) + '</strong><br><span class="muted">' + esc(c.notas) + "</span></td>" +
-            "<td>" + esc(c.telefono) + "</td>" +
+            "<td>" + esc(formatTel10(c.telefono)) + "</td>" +
             "<td>" + esc(c.email) + "</td>" +
             '<td><span class="badge ' + badge + '">' + esc(c.tipo) + "</span></td>" +
             "<td>" + Number(c.sqft || 0).toLocaleString() + " sqft</td>" +
@@ -776,7 +776,7 @@
           const tr = document.createElement("tr");
           tr.innerHTML =
             "<td><strong>" + esc(e.nombre) + "</strong></td>" +
-            "<td>" + esc(e.telefono) + "</td>" +
+            "<td>" + esc(formatTel10(e.telefono)) + "</td>" +
             "<td>" + esc(e.modalidad) + "</td>" +
             "<td>" + money(e.tarifa) + (e.modalidad === "Por Hora" ? " / hr" : " / día") + "</td>" +
             "<td>" + esc(e.rol) + "</td>" +
