@@ -1211,5 +1211,39 @@
       actualizarTodo();
     })();
   </script>
+<script>
+  (function () {
+    function formatTel10(val) {
+      const d = String(val || "").replace(/\D/g, "").slice(0, 10);
+      if (d.length <= 3) return d;
+      if (d.length <= 6) return d.slice(0, 3) + "-" + d.slice(3);
+      return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    }
+
+    function isPhoneInput(el) {
+      if (!(el instanceof HTMLInputElement)) return false;
+      const meta = `${el.id} ${el.name} ${el.placeholder} ${el.getAttribute("aria-label") || ""}`;
+      return el.type === "tel" || /tel|phone|cel|movil|contacto/i.test(meta);
+    }
+
+    function syncPhones() {
+      document.querySelectorAll("input").forEach((el) => {
+        if (isPhoneInput(el) && el.value) {
+          el.value = formatTel10(el.value);
+        }
+      });
+    }
+
+    document.addEventListener("input", (e) => {
+      if (isPhoneInput(e.target)) {
+        e.target.setAttribute("maxlength", "12");
+        e.target.value = formatTel10(e.target.value);
+      }
+    }, true);
+
+    window.addEventListener("DOMContentLoaded", syncPhones);
+    setTimeout(syncPhones, 250);
+  })();
+</script>
 </body>
 </html>
