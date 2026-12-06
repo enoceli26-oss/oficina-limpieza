@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entradas — Clientes, Empleados, Materiales, Estimados y Calendario</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 14px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .pill {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.75rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 15px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button, .btn-file {
+      border: none;
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .btn-danger { background: var(--danger); color: #fff; padding: 5px 9px; font-size: 0.78rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: var(--panel-2); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .b-casa { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .b-oficina { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+    .b-otro { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .b-prog { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .b-curso { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .b-comp { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+
+    .crew-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      margin-bottom: 8px;
+    }
+
+    .mat-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .crew-row, .mat-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    .summary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .s-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .s-line:last-child {
+      border-bottom: none;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--success);
+      padding-top: 9px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+
+    .kpi-lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #0284c7;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      display: none;
+      z-index: 9999;
+    }
+
+    .mt-2 { margin-top: 10px; }
+    .mt-3 { margin-top: 14px; }
+    .row-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📝 Panel de Entradas — Clientes, Empleados, Materiales, Estimados y Calendario</h1>
+        <span class="pill" id="estadoApp">Margen = SqFt + Materiales - Empleados</span>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn-secondary" id="btnEjemplo">Cargar Ejemplo</button>
+        <button type="button" class="btn-secondary" id="btnExportar">Exportar JSON</button>
+        <label class="btn-secondary btn-file" for="archivoImportar">
+          Importar JSON
+          <input type="file" id="archivoImportar" accept=".json,application/json" style="display:none;" />
+        </label>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-pane="calculadora">🧮 Calculadora y Estimados</button>
+      <button type="button" class="tab-btn" data-pane="clientes">🏢 Entrada de Clientes</button>
+      <button type="button" class="tab-btn" data-pane="empleados">👥 Entrada de Empleados</button>
+      <button type="button" class="tab-btn" data-pane="materiales">🧴 Catálogo de Materiales</button>
+      <button type="button" class="tab-btn" data-pane="calendario">📅 Calendario por Día</button>
+    </div>
+
+    <!-- CALCULADORA -->
+    <section id="pane-calculadora" class="tab-pane active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>1. Cliente Guardado y Pies Cuadrados (SqFt)</h2>
+          <div class="form-grid">
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="selCliente">Elegir Cliente</label>
+              <select id="selCliente">
+                <option value="">-- Selecciona un cliente --</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inpTipo">Tipo de Propiedad</label>
+              <input type="text" id="inpTipo" readonly placeholder="Casa / Oficina / Otro" />
+            </div>
+            <div class="field">
+              <label for="inpSqft">Pies Cuadrados (SqFt)</label>
+              <input type="number" id="inpSqft" min="0" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label for="inpTarifaSqft">Tarifa por SqFt ($)</label>
+              <input type="number" id="inpTarifaSqft" min="0" step="0.01" value="0.50" />
+            </div>
+            <div class="field">
+              <label for="inpFechaEst">Fecha para Calendario</label>
+              <input type="date" id="inpFechaEst" />
+            </div>
+          </div>
+
+          <h2 class="mt-3">2. Añadir Materiales al Estimado</h2>
+          <p class="muted" style="margin-bottom:8px;">
+            Elige un material guardado (o escribe precio) y pon la <strong>cantidad</strong>.
+          </p>
+          <div id="listaMaterialesCalc"></div>
+          <button type="button" class="btn-secondary mt-2" id="btnNuevaFilaMat">+ Añadir Material</button>
+        </div>
+
+        <div class="card">
+          <h2>3. Cantidad de Empleados y Cuánto Cobra Cada Uno</h2>
+          <p class="muted" style="margin-bottom:8px;">
+            Selecciona empleado (o escribe su tarifa), pon <strong>cantidad de empleados</strong> y <strong>horas o días</strong>.
+          </p>
+          <div id="listaEmpleadosCalc"></div>
+          <button type="button" class="btn-secondary mt-2" id="btnNuevaFilaEmp">+ Agregar Cantidad de Empleados</button>
+
+          <div class="summary">
+            <div class="s-line"><span>Estimado por Pies Cuadrados:</span><span id="outSqft">$0.00</span></div>
+            <div class="s-line"><span>Total Materiales Añadidos:</span><span id="outMateriales">$0.00</span></div>
+            <div class="s-line"><span>Total Empleados (Mano de Obra):</span><span id="outEmpleados">$0.00</span></div>
+            <div class="s-line"><span>Margen / Ganancia (SqFt + Materiales - Empleados):</span><span id="outGanancia">$0.00</span></div>
+            <div class="s-line"><span>ESTIMADO FINAL (SqFt + Materiales):</span><span id="outTotal">$0.00</span></div>
+            <p class="muted mt-2" id="outPorSqft">Por pie cuadrado final: $0.00 / sqft</p>
+          </div>
+
+          <div class="row-gap mt-3">
+            <button type="button" class="btn-success" id="btnPasarCalendario">📅 Asignar al Calendario por Día</button>
+            <button type="button" class="btn-secondary" id="btnLimpiar">Limpiar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section id="pane-clientes" class="tab-pane">
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-lbl">Clientes</div><div class="kpi-val" id="kpiClientes">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">SqFt Totales</div><div class="kpi-val" id="kpiSqft">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Casa / Oficina / Otro</div><div class="kpi-val" id="kpiTipos">0 / 0 / 0</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Entrada de Cliente</h2>
+        <form id="formCliente">
+          <div class="form-grid">
+            <div class="field">
+              <label for="cNombre">Nombre *</label>
+              <input type="text" id="cNombre" required placeholder="Nombre del cliente" />
+            </div>
+            <div class="field">
+              <label for="cTelefono">Teléfono *</label>
+              <input type="tel" id="cTelefono" required placeholder="910-555-0100" />
+            </div>
+            <div class="field">
+              <label for="cEmail">Email</label>
+              <input type="email" id="cEmail" placeholder="correo@ejemplo.com" />
+            </div>
+            <div class="field">
+              <label for="cTipo">Tipo *</label>
+              <select id="cTipo" required>
+                <option value="Casa">Casa</option>
+                <option value="Oficina">Oficina</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cSqft">Pies Cuadrados (SqFt) *</label>
+              <input type="number" id="cSqft" min="0" step="1" required placeholder="1500" />
+            </div>
+            <div class="field">
+              <label for="cDireccion">Dirección</label>
+              <input type="text" id="cDireccion" placeholder="Dirección" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="cNotas">Notas</label>
+              <input type="text" id="cNotas" placeholder="Detalles adicionales" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary mt-3">Guardar Entrada de Cliente</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Clientes Guardados</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th>Tipo</th>
+                <th>SqFt</th>
+                <th>Dirección</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyClientes"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMPLEADOS -->
+    <section id="pane-empleados" class="tab-pane">
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-lbl">Empleados</div><div class="kpi-val" id="kpiEmp">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Por Hora / Por Día</div><div class="kpi-val" id="kpiMod">0 / 0</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Entrada de Empleado (Por Hora o Por Día)</h2>
+        <form id="formEmpleado">
+          <div class="form-grid">
+            <div class="field">
+              <label for="eNombre">Nombre *</label>
+              <input type="text" id="eNombre" required placeholder="Nombre del empleado" />
+            </div>
+            <div class="field">
+              <label for="eTelefono">Teléfono</label>
+              <input type="tel" id="eTelefono" placeholder="910-555-0200" />
+            </div>
+            <div class="field">
+              <label for="eModalidad">Pago Por *</label>
+              <select id="eModalidad" required>
+                <option value="Por Hora">Por Hora</option>
+                <option value="Por Día">Por Día</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="eTarifa">Cuánto Cobra ($) *</label>
+              <input type="number" id="eTarifa" min="0" step="0.01" required placeholder="20.00 o 150.00" />
+            </div>
+            <div class="field">
+              <label for="eRol">Puesto / Notas</label>
+              <input type="text" id="eRol" placeholder="Limpieza, técnico, etc." />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary mt-3">Guardar Entrada de Empleado</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Empleados Guardados</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Pago Por</th>
+                <th>Tarifa ($)</th>
+                <th>Puesto / Notas</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyEmpleados"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATERIALES -->
+    <section id="pane-materiales" class="tab-pane">
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-lbl">Materiales Guardados</div><div class="kpi-val" id="kpiMatCount">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Precio Promedio</div><div class="kpi-val" id="kpiMatAvg">$0.00</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Entrada de Material al Catálogo</h2>
+        <form id="formMaterial">
+          <div class="form-grid">
+            <div class="field">
+              <label for="mNombre">Nombre del Material *</label>
+              <input type="text" id="mNombre" required placeholder="Ej. Desinfectante galón, Bolsas, Trapeador" />
+            </div>
+            <div class="field">
+              <label for="mPrecio">Precio Unitario ($) *</label>
+              <input type="number" id="mPrecio" min="0" step="0.01" required placeholder="12.50" />
+            </div>
+            <div class="field">
+              <label for="mUnidad">Unidad</label>
+              <input type="text" id="mUnidad" placeholder="galón, caja, unidad" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary mt-3">Guardar Material</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Materiales Guardados</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Material</th>
+                <th>Unidad</th>
+                <th>Precio ($)</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMateriales"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDARIO -->
+    <section id="pane-calendario" class="tab-pane">
+      <div class="card">
+        <h2>Asignar Trabajo a un Día en el Calendario</h2>
+        <form id="formCalendario">
+          <div class="form-grid">
+            <div class="field">
+              <label for="calFecha">Día / Fecha *</label>
+              <input type="date" id="calFecha" required />
+            </div>
+            <div class="field">
+              <label for="calCliente">Cliente *</label>
+              <select id="calCliente" required>
+                <option value="">-- Selecciona un cliente --</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="calEmpleados">Empleados Asignados</label>
+              <input type="text" id="calEmpleados" placeholder="Ej. 2 empleados" />
+            </div>
+            <div class="field">
+              <label for="calMonto">Estimado ($)</label>
+              <input type="number" id="calMonto" min="0" step="0.01" value="0" />
+            </div>
+            <div class="field">
+              <label for="calEstado">Estado</label>
+              <select id="calEstado">
+                <option value="Programado">Programado</option>
+                <option value="En Progreso">En Progreso</option>
+                <option value="Completado">Completado</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="calNotas">Notas y Materiales del Día</label>
+              <input type="text" id="calNotas" placeholder="Notas del trabajo y materiales" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary mt-3">Guardar en Calendario</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row-gap" style="justify-content: space-between; margin-bottom: 10px;">
+          <h2 style="border:none; margin:0; padding:0;">Entradas en el Calendario</h2>
+          <div class="row-gap">
+            <label for="filtroDia" style="margin:0;">Filtrar día:</label>
+            <input type="date" id="filtroDia" style="width:auto;" />
+            <button type="button" class="btn-secondary" id="btnTodosDias">Todos</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Día</th>
+                <th>Cliente</th>
+                <th>Empleados</th>
+                <th>Estimado ($)</th>
+                <th>Estado</th>
+                <th>Notas</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCalendario"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const KEY = "entradas_negocio_data_v3";
+      let db = { clientes: [], empleados: [], materiales: [], calendario: [] };
+
+      function notify(msg) {
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.style.display = "block";
+        clearTimeout(t._id);
+        t._id = setTimeout(() => { t.style.display = "none"; }, 2400);
+      }
+
+      function hoy() {
+        const now = new Date();
+        const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0, 10);
+      }
+
+      function money(n) {
+        const val = Number(n) || 0;
+        const sign = val < 0 ? "-" : "";
+        return sign + "$" + Math.abs(val).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function esc(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function save() {
+        try { window.localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+      }
+
+      function load() {
+        try {
+          const raw = window.localStorage.getItem(KEY) || window.localStorage.getItem("entradas_negocio_data_v2");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              db.clientes = Array.isArray(parsed.clientes) ? parsed.clientes : [];
+              db.empleados = Array.isArray(parsed.empleados) ? parsed.empleados : [];
+              db.materiales = Array.isArray(parsed.materiales) ? parsed.materiales : [];
+              db.calendario = Array.isArray(parsed.calendario) ? parsed.calendario : [];
+            }
+          }
+        } catch (e) {}
+      }
+
+      function mostrarPane(name) {
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        const pane = document.getElementById("pane-" + name);
+        const btn = document.querySelector('.tab-btn[data-pane="' + name + '"]');
+        if (pane) pane.classList.add("active");
+        if (btn) btn.classList.add("active");
+        actualizarTodo();
+      }
+
+      function refrescarSelectsClientes() {
+        const s1 = document.getElementById("selCliente");
+        const s2 = document.getElementById("calCliente");
+        const v1 = s1.value;
+        const v2 = s2.value;
+
+        s1.innerHTML = '<option value="">-- Selecciona un cliente --</option>';
+        s2.innerHTML = '<option value="">-- Selecciona un cliente --</option>';
+
+        db.clientes.forEach(c => {
+          const o1 = document.createElement("option");
+          o1.value = c.id;
+          o1.textContent = c.nombre + " (" + c.tipo + " - " + Number(c.sqft || 0).toLocaleString() + " sqft)";
+          s1.appendChild(o1);
+
+          const o2 = document.createElement("option");
+          o2.value = c.nombre;
+          o2.textContent = c.nombre + " (" + c.tipo + ")";
+          s2.appendChild(o2);
+        });
+
+        if (v1) s1.value = v1;
+        if (v2) s2.value = v2;
+      }
+
+      function renderClientes() {
+        const tb = document.getElementById("tbodyClientes");
+        tb.innerHTML = "";
+        let sumSqft = 0, casas = 0, oficinas = 0, otros = 0;
+
+        db.clientes.forEach(c => {
+          sumSqft += Number(c.sqft) || 0;
+          if (c.tipo === "Casa") casas++;
+          else if (c.tipo === "Oficina") oficinas++;
+          else otros++;
+
+          const badge = c.tipo === "Casa" ? "b-casa" : (c.tipo === "Oficina" ? "b-oficina" : "b-otro");
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td><strong>" + esc(c.nombre) + '</strong><br><span class="muted">' + esc(c.notas) + "</span></td>" +
+            "<td>" + esc(c.telefono) + "</td>" +
+            "<td>" + esc(c.email) + "</td>" +
+            '<td><span class="badge ' + badge + '">' + esc(c.tipo) + "</span></td>" +
+            "<td>" + Number(c.sqft || 0).toLocaleString() + " sqft</td>" +
+            "<td>" + esc(c.direccion) + "</td>" +
+            '<td><button type="button" class="btn-secondary btn-usar-cli" data-id="' + esc(c.id) + '" style="padding:5px 8px;font-size:0.78rem;">Calcular</button> ' +
+            '<button type="button" class="btn-danger btn-bor-cli" data-id="' + esc(c.id) + '">Borrar</button></td>';
+          tb.appendChild(tr);
+        });
+
+        tb.querySelectorAll(".btn-usar-cli").forEach(b => {
+          b.addEventListener("click", () => {
+            mostrarPane("calculadora");
+            document.getElementById("selCliente").value = b.getAttribute("data-id");
+            cargarDatosClienteCalc();
+          });
+        });
+
+        tb.querySelectorAll(".btn-bor-cli").forEach(b => {
+          b.addEventListener("click", () => {
+            db.clientes = db.clientes.filter(x => x.id !== b.getAttribute("data-id"));
+            save();
+            actualizarTodo();
+            notify("Cliente borrado");
+          });
+        });
+
+        document.getElementById("kpiClientes").textContent = db.clientes.length;
+        document.getElementById("kpiSqft").textContent = sumSqft.toLocaleString() + " sqft";
+        document.getElementById("kpiTipos").textContent = casas + " / " + oficinas + " / " + otros;
+        refrescarSelectsClientes();
+      }
+
+      function renderEmpleados() {
+        const tb = document.getElementById("tbodyEmpleados");
+        tb.innerHTML = "";
+        let horas = 0, dias = 0;
+
+        db.empleados.forEach(e => {
+          if (e.modalidad === "Por Hora") horas++;
+          else dias++;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td><strong>" + esc(e.nombre) + "</strong></td>" +
+            "<td>" + esc(e.telefono) + "</td>" +
+            "<td>" + esc(e.modalidad) + "</td>" +
+            "<td>" + money(e.tarifa) + (e.modalidad === "Por Hora" ? " / hr" : " / día") + "</td>" +
+            "<td>" + esc(e.rol) + "</td>" +
+            '<td><button type="button" class="btn-danger btn-bor-emp" data-id="' + esc(e.id) + '">Borrar</button></td>';
+          tb.appendChild(tr);
+        });
+
+        tb.querySelectorAll(".btn-bor-emp").forEach(b => {
+          b.addEventListener("click", () => {
+            db.empleados = db.empleados.filter(x => x.id !== b.getAttribute("data-id"));
+            save();
+            actualizarTodo();
+            notify("Empleado borrado");
+          });
+        });
+
+        document.getElementById("kpiEmp").textContent = db.empleados.length;
+        document.getElementById("kpiMod").textContent = horas + " / " + dias;
+      }
+
+      function renderMateriales() {
+        const tb = document.getElementById("tbodyMateriales");
+        tb.innerHTML = "";
+        let suma = 0;
+
+        db.materiales.forEach(m => {
+          suma += Number(m.precio) || 0;
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td><strong>" + esc(m.nombre) + "</strong></td>" +
+            "<td>" + esc(m.unidad || "unidad") + "</td>" +
+            "<td>" + money(m.precio) + "</td>" +
+            '<td><button type="button" class="btn-danger btn-bor-mat" data-id="' + esc(m.id) + '">Borrar</button></td>';
+          tb.appendChild(tr);
+        });
+
+        tb.querySelectorAll(".btn-bor-mat").forEach(b => {
+          b.addEventListener("click", () => {
+            db.materiales = db.materiales.filter(x => x.id !== b.getAttribute("data-id"));
+            save();
+            actualizarTodo();
+            notify("Material borrado");
+          });
+        });
+
+        document.getElementById("kpiMatCount").textContent = db.materiales.length;
+        const avg = db.materiales.length > 0 ? suma / db.materiales.length : 0;
+        document.getElementById("kpiMatAvg").textContent = money(avg);
+      }
+
+      function agregarFilaMaterial(opts) {
+        const o = opts || {};
+        const box = document.getElementById("listaMaterialesCalc");
+        const row = document.createElement("div");
+        row.className = "mat-row";
+
+        let matOpts = '<option value="">-- Material guardado / Manual --</option>';
+        db.materiales.forEach(m => {
+          matOpts += '<option value="' + esc(m.id) + '">' + esc(m.nombre) + " (" + money(m.precio) + ")</option>";
+        });
+
+        row.innerHTML =
+          '<div class="field"><label>Material</label><select class="m-sel">' + matOpts + "</select></div>" +
+          '<div class="field"><label>Cantidad</label><input type="number" class="m-cant" min="0" step="1" value="' + (o.cant !== undefined ? o.cant : 1) + '" /></div>' +
+          '<div class="field"><label>Precio ($)</label><input type="number" class="m-precio" min="0" step="0.01" value="' + (o.precio !== undefined ? o.precio : 0) + '" /></div>' +
+          '<div><button type="button" class="btn-danger btn-del-mat-row">✕</button></div>';
+
+        const sel = row.querySelector(".m-sel");
+        sel.addEventListener("change", () => {
+          const found = db.materiales.find(x => x.id === sel.value);
+          if (found) row.querySelector(".m-precio").value = found.precio;
+          calcular();
+        });
+
+        row.querySelectorAll("input").forEach(inp => inp.addEventListener("input", calcular));
+        row.querySelector(".btn-del-mat-row").addEventListener("click", () => {
+          row.remove();
+          calcular();
+        });
+
+        box.appendChild(row);
+        calcular();
+      }
+
+      function agregarFilaEmpleado(opts) {
+        const o = opts || {};
+        const box = document.getElementById("listaEmpleadosCalc");
+        const row = document.createElement("div");
+        row.className = "crew-row";
+
+        let empOpts = '<option value="">-- Empleado / Tarifa manual --</option>';
+        db.empleados.forEach(e => {
+          empOpts += '<option value="' + esc(e.id) + '">' + esc(e.nombre) + " (" + esc(e.modalidad) + " - " + money(e.tarifa) + ")</option>";
+        });
+
+        row.innerHTML =
+          '<div class="field"><label>Empleado</label><select class="c-emp">' + empOpts + "</select></div>" +
+          '<div class="field"><label>Cant. Empleados</label><input type="number" class="c-cant" min="1" step="1" value="' + (o.cant || 1) + '" /></div>' +
+          '<div class="field"><label>Cuánto Cobra ($)</label><input type="number" class="c-tarifa" min="0" step="0.01" value="' + (o.tarifa || 0) + '" /></div>' +
+          '<div class="field"><label>Horas / Días</label><input type="number" class="c-tiempo" min="0" step="0.5" value="' + (o.tiempo || 1) + '" /></div>' +
+          '<div><button type="button" class="btn-danger btn-del-row">✕</button></div>';
+
+        const sel = row.querySelector(".c-emp");
+        sel.addEventListener("change", () => {
+          const found = db.empleados.find(x => x.id === sel.value);
+          if (found) row.querySelector(".c-tarifa").value = found.tarifa;
+          calcular();
+        });
+
+        row.querySelectorAll("input").forEach(inp => inp.addEventListener("input", calcular));
+        row.querySelector(".btn-del-row").addEventListener("click", () => {
+          row.remove();
+          calcular();
+        });
+
+        box.appendChild(row);
+        calcular();
+      }
+
+      function cargarDatosClienteCalc() {
+        const cli = db.clientes.find(x => x.id === document.getElementById("selCliente").value);
+        if (cli) {
+          document.getElementById("inpTipo").value = cli.tipo;
+          document.getElementById("inpSqft").value = cli.sqft || 0;
+        } else {
+          document.getElementById("inpTipo").value = "";
+          document.getElementById("inpSqft").value = 0;
+        }
+        calcular();
+      }
+
+      function datosMateriales() {
+        let total = 0;
+        let partes = [];
+        document.querySelectorAll("#listaMaterialesCalc .mat-row").forEach(r => {
+          const matId = r.querySelector(".m-sel").value;
+          const cant = Number(r.querySelector(".m-cant").value) || 0;
+          const precio = Number(r.querySelector(".m-precio").value) || 0;
+          total += cant * precio;
+
+          const mat = db.materiales.find(x => x.id === matId);
+          const nom = mat ? mat.nombre : "Material";
+          if (cant > 0 && precio > 0) {
+            partes.push(cant + "x " + nom);
+          }
+        });
+        return { total: total, texto: partes.join(", ") };
+      }
+
+      function datosManoObra() {
+        let total = 0;
+        let partes = [];
+        document.querySelectorAll("#listaEmpleadosCalc .crew-row").forEach(r => {
+          const empId = r.querySelector(".c-emp").value;
+          const cant = Number(r.querySelector(".c-cant").value) || 0;
+          const tarifa = Number(r.querySelector(".c-tarifa").value) || 0;
+          const tiempo = Number(r.querySelector(".c-tiempo").value) || 0;
+          total += cant * tarifa * tiempo;
+
+          const emp = db.empleados.find(x => x.id === empId);
+          const nom = emp ? emp.nombre : "Empleados";
+          if (cant > 0 && tiempo > 0) {
+            partes.push(cant + "x " + nom + " (" + tiempo + ")");
+          }
+        });
+        return { total: total, texto: partes.join(", ") };
+      }
+
+      function calcular() {
+        const sqft = Number(document.getElementById("inpSqft").value) || 0;
+        const tarifaSqft = Number(document.getElementById("inpTarifaSqft").value) || 0;
+
+        const estSqft = sqft * tarifaSqft;
+        const mat = datosMateriales();
+        const mo = datosManoObra();
+
+        // Fórmula solicitada: Margen / Ganancia = Estimado por Pies Cuadrados + Total Materiales Añadidos - Total Empleados
+        const ganancia = estSqft + mat.total - mo.total;
+        const estFinal = estSqft + mat.total;
+        const porSqft = sqft > 0 ? estFinal / sqft : 0;
+
+        document.getElementById("outSqft").textContent = money(estSqft);
+        document.getElementById("outMateriales").textContent = money(mat.total);
+        document.getElementById("outEmpleados").textContent = money(mo.total);
+        const ganEl = document.getElementById("outGanancia");
+        ganEl.textContent = money(ganancia);
+        ganEl.style.color = ganancia >= 0 ? "#86efac" : "#fca5a5";
+        document.getElementById("outTotal").textContent = money(estFinal);
+        document.getElementById("outPorSqft").textContent = "Por pie cuadrado final: " + money(porSqft) + " / sqft";
+
+        return estFinal;
+      }
+
+      function renderCalendario() {
+        const tb = document.getElementById("tbodyCalendario");
+        tb.innerHTML = "";
+        const diaFiltro = document.getElementById("filtroDia").value;
+
+        const items = db.calendario
+          .filter(x => !diaFiltro || x.fecha === diaFiltro)
+          .sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
+
+        items.forEach(item => {
+          const badge = item.estado === "Completado" ? "b-comp" : (item.estado === "En Progreso" ? "b-curso" : "b-prog");
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td><strong>" + esc(item.fecha) + "</strong></td>" +
+            "<td>" + esc(item.cliente) + "</td>" +
+            "<td>" + esc(item.empleados) + "</td>" +
+            "<td>" + money(item.monto) + "</td>" +
+            '<td><select class="sel-est" data-id="' + esc(item.id) + '" style="width:auto;padding:4px 7px;font-size:0.78rem;">' +
+              '<option value="Programado"' + (item.estado === "Programado" ? " selected" : "") + ">Programado</option>" +
+              '<option value="En Progreso"' + (item.estado === "En Progreso" ? " selected" : "") + ">En Progreso</option>" +
+              '<option value="Completado"' + (item.estado === "Completado" ? " selected" : "") + ">Completado</option>" +
+            '</select> <span class="badge ' + badge + '">' + esc(item.estado) + "</span></td>" +
+            "<td>" + esc(item.notas) + "</td>" +
+            '<td><button type="button" class="btn-danger btn-bor-cal" data-id="' + esc(item.id) + '">Borrar</button></td>';
+          tb.appendChild(tr);
+        });
+
+        tb.querySelectorAll(".sel-est").forEach(sel => {
+          sel.addEventListener("change", () => {
+            const found = db.calendario.find(x => x.id === sel.getAttribute("data-id"));
+            if (found) {
+              found.estado = sel.value;
+              save();
+              renderCalendario();
+            }
+          });
+        });
+
+        tb.querySelectorAll(".btn-bor-cal").forEach(b => {
+          b.addEventListener("click", () => {
+            db.calendario = db.calendario.filter(x => x.id !== b.getAttribute("data-id"));
+            save();
+            renderCalendario();
+            notify("Entrada borrada del calendario");
+          });
+        });
+      }
+
+      function actualizarTodo() {
+        renderClientes();
+        renderEmpleados();
+        renderMateriales();
+        renderCalendario();
+        calcular();
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => mostrarPane(btn.getAttribute("data-pane")));
+      });
+
+      document.getElementById("selCliente").addEventListener("change", cargarDatosClienteCalc);
+      ["inpSqft", "inpTarifaSqft"].forEach(id => {
+        document.getElementById(id).addEventListener("input", calcular);
+      });
+
+      document.getElementById("btnNuevaFilaEmp").addEventListener("click", () => agregarFilaEmpleado());
+      document.getElementById("btnNuevaFilaMat").addEventListener("click", () => agregarFilaMaterial());
+
+      document.getElementById("btnLimpiar").addEventListener("click", () => {
+        document.getElementById("selCliente").value = "";
+        document.getElementById("inpTipo").value = "";
+        document.getElementById("inpSqft").value = 0;
+        document.getElementById("listaEmpleadosCalc").innerHTML = "";
+        document.getElementById("listaMaterialesCalc").innerHTML = "";
+        agregarFilaEmpleado();
+        agregarFilaMaterial({ cant: 1, precio: 0 });
+        calcular();
+        notify("Entradas de calculadora limpiadas");
+      });
+
+      document.getElementById("btnPasarCalendario").addEventListener("click", () => {
+        const cli = db.clientes.find(x => x.id === document.getElementById("selCliente").value);
+        const sqft = Number(document.getElementById("inpSqft").value) || 0;
+        const tot = calcular();
+        const mo = datosManoObra();
+        const mat = datosMateriales();
+        const fecha = document.getElementById("inpFechaEst").value || hoy();
+
+        mostrarPane("calendario");
+        document.getElementById("calFecha").value = fecha;
+        if (cli) document.getElementById("calCliente").value = cli.nombre;
+        document.getElementById("calEmpleados").value = mo.texto;
+        document.getElementById("calMonto").value = tot.toFixed(2);
+        const notaMat = mat.texto ? " | Materiales: " + mat.texto : "";
+        document.getElementById("calNotas").value = "Estimado " + sqft.toLocaleString() + " sqft" + notaMat;
+        notify("Listo para guardar en el calendario");
+      });
+
+      document.getElementById("formCliente").addEventListener("submit", e => {
+        e.preventDefault();
+        db.clientes.push({
+          id: "cli_" + Date.now(),
+          nombre: document.getElementById("cNombre").value.trim(),
+          telefono: document.getElementById("cTelefono").value.trim(),
+          email: document.getElementById("cEmail").value.trim(),
+          tipo: document.getElementById("cTipo").value,
+          sqft: Number(document.getElementById("cSqft").value) || 0,
+          direccion: document.getElementById("cDireccion").value.trim(),
+          notas: document.getElementById("cNotas").value.trim()
+        });
+        save();
+        e.target.reset();
+        actualizarTodo();
+        notify("Cliente guardado");
+      });
+
+      document.getElementById("formEmpleado").addEventListener("submit", e => {
+        e.preventDefault();
+        db.empleados.push({
+          id: "emp_" + Date.now(),
+          nombre: document.getElementById("eNombre").value.trim(),
+          telefono: document.getElementById("eTelefono").value.trim(),
+          modalidad: document.getElementById("eModalidad").value,
+          tarifa: Number(document.getElementById("eTarifa").value) || 0,
+          rol: document.getElementById("eRol").value.trim()
+        });
+        save();
+        e.target.reset();
+        actualizarTodo();
+        notify("Empleado guardado");
+      });
+
+      document.getElementById("formMaterial").addEventListener("submit", e => {
+        e.preventDefault();
+        db.materiales.push({
+          id: "mat_" + Date.now(),
+          nombre: document.getElementById("mNombre").value.trim(),
+          precio: Number(document.getElementById("mPrecio").value) || 0,
+          unidad: document.getElementById("mUnidad").value.trim() || "unidad"
+        });
+        save();
+        e.target.reset();
+        actualizarTodo();
+        notify("Material guardado");
+      });
+
+      document.getElementById("formCalendario").addEventListener("submit", e => {
+        e.preventDefault();
+        db.calendario.push({
+          id: "cal_" + Date.now(),
+          fecha: document.getElementById("calFecha").value,
+          cliente: document.getElementById("calCliente").value,
+          empleados: document.getElementById("calEmpleados").value.trim(),
+          monto: Number(document.getElementById("calMonto").value) || 0,
+          estado: document.getElementById("calEstado").value,
+          notas: document.getElementById("calNotas").value.trim()
+        });
+        save();
+        e.target.reset();
+        document.getElementById("calFecha").value = hoy();
+        renderCalendario();
+        notify("Guardado en el calendario");
+      });
+
+      document.getElementById("filtroDia").addEventListener("change", renderCalendario);
+      document.getElementById("btnTodosDias").addEventListener("click", () => {
+        document.getElementById("filtroDia").value = "";
+        renderCalendario();
+      });
+
+      document.getElementById("btnEjemplo").addEventListener("click", () => {
+        db = {
+          clientes: [
+            { id: "c1", nombre: "María González", telefono: "910-555-0111", email: "maria@ejemplo.com", tipo: "Casa", sqft: 2100, direccion: "206 Second St", notas: "Casa" },
+            { id: "c2", nombre: "Oficinas Centrales", telefono: "910-555-0122", email: "admin@oficinas.com", tipo: "Oficina", sqft: 4200, direccion: "100 Hay St", notas: "Oficina" }
+          ],
+          empleados: [
+            { id: "e1", nombre: "Carlos Gómez", telefono: "910-555-0201", modalidad: "Por Hora", tarifa: 22, rol: "Limpieza" },
+            { id: "e2", nombre: "Ana Martínez", telefono: "910-555-0202", modalidad: "Por Día", tarifa: 160, rol: "Supervisora" }
+          ],
+          materiales: [
+            { id: "m1", nombre: "Desinfectante Galón", precio: 14.50, unidad: "galón" },
+            { id: "m2", nombre: "Bolsas Industriales", precio: 18.00, unidad: "caja" }
+          ],
+          calendario: [
+            { id: "t1", fecha: hoy(), cliente: "María González", empleados: "2x Carlos Gómez (5)", monto: 1500, estado: "Programado", notas: "2,100 sqft | Materiales: 1x Desinfectante Galón" }
+          ]
+        };
+        save();
+        document.getElementById("listaEmpleadosCalc").innerHTML = "";
+        document.getElementById("listaMaterialesCalc").innerHTML = "";
+        agregarFilaEmpleado({ cant: 2, tarifa: 22, tiempo: 5 });
+        agregarFilaMaterial({ cant: 1, precio: 14.50 });
+        actualizarTodo();
+        notify("Ejemplo cargado");
+      });
+
+      document.getElementById("btnExportar").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "entradas-negocio-" + hoy() + ".json";
+        a.click();
+        URL.revokeObjectURL(url);
+        notify("JSON exportado");
+      });
+
+      document.getElementById("archivoImportar").addEventListener("change", ev => {
+        const f = ev.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = e => {
+          try {
+            const d = JSON.parse(e.target.result);
+            if (d && typeof d === "object") {
+              db.clientes = Array.isArray(d.clientes) ? d.clientes : [];
+              db.empleados = Array.isArray(d.empleados) ? d.empleados : [];
+              db.materiales = Array.isArray(d.materiales) ? d.materiales : [];
+              db.calendario = Array.isArray(d.calendario) ? d.calendario : [];
+              save();
+              actualizarTodo();
+              notify("JSON importado");
+            }
+          } catch (err) {
+            notify("Archivo inválido");
+          }
+        };
+        r.readAsText(f);
+      });
+
+      load();
+      document.getElementById("inpFechaEst").value = hoy();
+      document.getElementById("calFecha").value = hoy();
+      agregarFilaEmpleado();
+      agregarFilaMaterial({ cant: 1, precio: 0 });
+      actualizarTodo();
+    })();
+  </script>
+</body>
+</html>
